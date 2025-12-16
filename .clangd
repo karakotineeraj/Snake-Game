@@ -1,0 +1,2 @@
+CompileFlags:
+  Add: ["-I/usr/local/include", "-L/usr/local/lib", "-Wl,-rpath,/usr/local/lib", "-lSDL3"]
