@@ -1,3 +1,4 @@
+#include "SDL3/SDL_scancode.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_error.h>
@@ -11,8 +12,11 @@
 #define WINDOW_HEIGHT 500
 #define PIXEL_SIZE 10
 
+enum Direction { UP, DOWN, LEFT, RIGHT };
+
 struct Snake {
 	std::deque<SDL_FRect> rectCordinates;
+	Direction direction = RIGHT;
 };
 
 int main() {
@@ -47,6 +51,16 @@ int main() {
 		while(SDL_PollEvent(&event)) {
 			if(event.type == SDL_EVENT_QUIT) {
 				quit = true;
+			} else if (event.type == SDL_EVENT_KEY_DOWN) {
+				if(event.key.scancode == SDL_SCANCODE_UP) {
+					snakeRect.direction = UP;
+				} else if(event.key.scancode == SDL_SCANCODE_DOWN) {
+					snakeRect.direction = DOWN;
+				} else if(event.key.scancode == SDL_SCANCODE_LEFT) {
+					snakeRect.direction = LEFT;
+				} else if(event.key.scancode == SDL_SCANCODE_RIGHT) {
+					snakeRect.direction = RIGHT;
+				}
 			}
 		}
 
@@ -55,10 +69,21 @@ int main() {
 
 		SDL_SetRenderDrawColor(render, 0, 255, 0, 255);
 		for(auto &i: snakeRect.rectCordinates) {
+			if(snakeRect.direction == UP) {
+				i.y -= PIXEL_SIZE;
+			} else if(snakeRect.direction == DOWN) {
+				i.y += PIXEL_SIZE;
+			} else if(snakeRect.direction == LEFT) {
+				i.x -= PIXEL_SIZE;
+			} else if(snakeRect.direction == RIGHT) {
+				i.x += PIXEL_SIZE;
+			}
+
 			SDL_RenderFillRect(render, &i);
 
 		}
 		SDL_RenderPresent(render);
+		SDL_Delay(200);
 	}
 	
 	SDL_DestroyRenderer(render);
